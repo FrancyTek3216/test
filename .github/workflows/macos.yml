@@ -23,17 +23,17 @@ jobs:
 
       - name: Enable macOS Screen Sharing (VNC)
         run: |
-          # Attiva Condivisione Schermo VNC nativa senza chiedere la vecchia password
-          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
-            -activate -configure -access -on \
-            -allowAccessFor -allUsers \
-            -clientopts -setvnclegacy -vnclegacy yes \
-            -clientopts -setvncpw -vncpw "${{ secrets.RUSTDESK_PASSWORD }}" \
-            -restart -agent -privs -all
+          # Crea un nuovo utente admin dedicato 'macuser' con password 'passwordpass' (non chiede vecchia password!)
+          sudo sysadminctl -addUser macuser -fullName "Mac User" -password "${{ secrets.RUSTDESK_PASSWORD }}" -admin
+          
+          # Attiva Condivisione Schermo nativa di macOS
+          sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.screensharing.plist
           
           echo "=========================================="
-          echo "CONNECT VIA VNC USING THIS TAILSCALE IP:"
-          tailscale ip -4
+          echo "CONNECT VIA VNC:"
+          echo "IP: $(tailscale ip -4)"
+          echo "USER: macuser"
+          echo "PASS: la tua RUSTDESK_PASSWORD"
           echo "=========================================="
 
       - name: Keep Cloud Mac Alive
