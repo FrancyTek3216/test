@@ -14,14 +14,20 @@ jobs:
     timeout-minutes: 60
 
     steps:
-      - name: Install and Start Tailscale
-        uses: tailscale/github-action@v4
-        with:
-          authkey: ${{ secrets.TAILSCALE_AUTH_KEY }}
+      - name: Install and Start Tailscale (Fast)
+        run: |
+          brew install tailscale
+          sudo brew services start tailscale
+          sleep 5
+          sudo tailscale up --authkey="${{ secrets.TAILSCALE_AUTH_KEY }}" --accept-dns=false
 
       - name: Install and Configure RustDesk
         run: |
-          brew install --cask rustdesk
+          # Ritenta fino a 3 volte se il DNS fa capricci
+          for i in 1 2 3; do
+            brew install --cask rustdesk && break || sleep 5
+          done
+          
           open -a RustDesk
           sleep 10
           
