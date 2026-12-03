@@ -15,9 +15,11 @@ jobs:
 
     steps:
       - name: Install and Start Tailscale
-        uses: tailscale/github-action@v2
-        with:
-          authkey: ${{ secrets.TAILSCALE_AUTH_KEY }}
+        run: |
+          winget install --id Tailscale.Tailscale -e --accept-package-agreements --accept-source-agreements
+          Start-Sleep -Seconds 10
+          $env:Path += ";C:\Program Files\Tailscale"
+          tailscale up --authkey=${{ secrets.TAILSCALE_AUTH_KEY }} --unattended
 
       - name: Install and Configure RustDesk
         run: |
@@ -28,6 +30,7 @@ jobs:
           Start-Process -FilePath $rustdeskPath -ArgumentList "--password", "${{ secrets.RUSTDESK_PASSWORD }}"
           Start-Sleep -Seconds 5
           
+          $env:Path += ";C:\Program Files\Tailscale"
           Write-Host "=========================================="
           Write-Host "CONNECT USING THIS IP ADDRESS:"
           tailscale ip -4
@@ -37,4 +40,3 @@ jobs:
         run: |
           $minutes = [int]"${{ github.event.inputs.duration }}"
           Start-Sleep -Seconds ($minutes * 60)
-
