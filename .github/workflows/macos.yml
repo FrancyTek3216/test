@@ -23,10 +23,10 @@ jobs:
 
       - name: Enable macOS Screen Sharing (VNC)
         run: |
-          # Crea/imposta la password sull'utente runner e attiva VNC nativo
-          sudo dscl . -passwd /Users/runner "${{ secrets.RUSTDESK_PASSWORD }}"
+          # Attiva Condivisione Schermo VNC nativa senza chiedere la vecchia password
           sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
             -activate -configure -access -on \
+            -allowAccessFor -allUsers \
             -clientopts -setvnclegacy -vnclegacy yes \
             -clientopts -setvncpw -vncpw "${{ secrets.RUSTDESK_PASSWORD }}" \
             -restart -agent -privs -all
