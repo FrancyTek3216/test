@@ -14,32 +14,26 @@ jobs:
     timeout-minutes: 60
 
     steps:
-      - name: Install and Start Tailscale (Fast)
+      - name: Install and Start Tailscale
         run: |
           brew install tailscale
           sudo brew services start tailscale
           sleep 5
           sudo tailscale up --authkey="${{ secrets.TAILSCALE_AUTH_KEY }}" --accept-dns=false
 
-      - name: Install and Configure RustDesk
+      - name: Enable macOS Screen Sharing (VNC)
         run: |
-          # Ritenta fino a 3 volte se il DNS fa capricci
-          for i in 1 2 3; do
-            brew install --cask rustdesk && break || sleep 5
-          done
-          
-          open -a RustDesk
-          sleep 10
-          
-          RUSTDESK_BIN="/Applications/RustDesk.app/Contents/MacOS/RustDesk"
-          sudo $RUSTDESK_BIN --password "${{ secrets.RUSTDESK_PASSWORD }}"
-          sleep 3
+          # Crea/imposta la password sull'utente runner e attiva VNC nativo
+          sudo dscl . -passwd /Users/runner "${{ secrets.RUSTDESK_PASSWORD }}"
+          sudo /System/Library/CoreServices/RemoteManagement/ARDAgent.app/Contents/Resources/kickstart \
+            -activate -configure -access -on \
+            -clientopts -setvnclegacy -vnclegacy yes \
+            -clientopts -setvncpw -vncpw "${{ secrets.RUSTDESK_PASSWORD }}" \
+            -restart -agent -privs -all
           
           echo "=========================================="
-          echo "TAILSCALE IP ADDRESS:"
+          echo "CONNECT VIA VNC USING THIS TAILSCALE IP:"
           tailscale ip -4
-          echo "RUSTDESK ID:"
-          $RUSTDESK_BIN --get-id
           echo "=========================================="
 
       - name: Keep Cloud Mac Alive
