@@ -23,11 +23,8 @@ jobs:
 
       - name: Install and Configure RustDesk
         run: |
-          $release = Invoke-RestMethod -Uri "https://github.com"
-          $asset = $release.assets | Where-Object { $_.name -like "*x86_64.exe" } | Select-Object -First 1
-          Invoke-WebRequest -Uri $asset.browser_download_url -OutFile "rustdesk.exe"
-          Start-Process -FilePath ".\rustdesk.exe" -ArgumentList "--silent-install" -Wait
-          Start-Sleep -Seconds 15
+          choco install rustdesk.install -y
+          Start-Sleep -Seconds 10
           
           $rustdeskPath = "C:\Program Files\RustDesk\rustdesk.exe"
           Start-Process -FilePath $rustdeskPath -ArgumentList "--password", "${{ secrets.RUSTDESK_PASSWORD }}"
