@@ -26,14 +26,22 @@ jobs:
           choco install rustdesk.install -y
           Start-Sleep -Seconds 10
           
+          # Apri le porte di RustDesk sul Firewall di Windows
+          New-NetFirewallRule -DisplayName "RustDesk" -Direction Inbound -LocalPort 21115-21119 -Protocol TCP -Action Allow
+          New-NetFirewallRule -DisplayName "RustDesk UDP" -Direction Inbound -LocalPort 21116 -Protocol UDP -Action Allow
+          
           $rustdeskPath = "C:\Program Files\RustDesk\rustdesk.exe"
+          Start-Process -FilePath $rustdeskPath -ArgumentList "--install-service" -Wait
+          Start-Sleep -Seconds 5
           Start-Process -FilePath $rustdeskPath -ArgumentList "--password", "${{ secrets.RUSTDESK_PASSWORD }}"
           Start-Sleep -Seconds 5
           
           $env:Path += ";C:\Program Files\Tailscale"
           Write-Host "=========================================="
-          Write-Host "CONNECT USING THIS IP ADDRESS:"
+          Write-Host "TAILSCALE IP ADDRESS:"
           tailscale ip -4
+          Write-Host "RUSTDESK ID:"
+          & $rustdeskPath --get-id
           Write-Host "=========================================="
 
       - name: Keep Cloud PC Alive
