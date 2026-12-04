@@ -4,14 +4,14 @@ on:
   workflow_dispatch:
     inputs:
       duration:
-        description: 'Durata in minuti (1 min = 10 min scalati! Max consigliato 20-30)'
+        description: 'Durata in minuti (1 min = 10 min scalati! Max consigliato 15-20)'
         required: true
-        default: '20'
+        default: '15'
 
 jobs:
   build:
     runs-on: macos-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
 
     steps:
       - name: Install and Start Tailscale
@@ -23,14 +23,15 @@ jobs:
 
       - name: Enable macOS Screen Sharing (VNC) & Virtual Display
         run: |
-          # Installa e avvia DeskPad usando il percorso completo /Applications/DeskPad.app
-          HOMEBREW_NO_AUTO_UPDATE=1 brew install --cask deskpad
-          open /Applications/DeskPad.app
-          sleep 3
-          
-          # Crea l'utente macuser e attiva la Condivisione Schermo nativa
+          # Crea l'utente macuser e attiva subito la Condivisione Schermo nativa
           sudo sysadminctl -addUser macuser -fullName "Mac User" -password "${{ secrets.RUSTDESK_PASSWORD }}" -admin
           sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.screensharing.plist
+          
+          # Installa DeskPad, rimuove il blocco Gatekeeper (quarantine) e lo avvia in background
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install --cask deskpad
+          sudo xattr -rd com.apple.quarantine /Applications/DeskPad.app
+          open -g /Applications/DeskPad.app &
+          sleep 3
           
           echo "=========================================="
           echo "CONNECT VIA VNC:"
