@@ -23,9 +23,10 @@ jobs:
 
       - name: Enable macOS Screen Sharing (VNC) & Virtual Display
         run: |
-          # Installa DeskPad per attivare uno schermo virtuale Full HD (risolve lo schermo nero)
+          # Installa e avvia DeskPad usando il percorso completo /Applications/DeskPad.app
           HOMEBREW_NO_AUTO_UPDATE=1 brew install --cask deskpad
-          open -a DeskPad
+          open /Applications/DeskPad.app
+          sleep 3
           
           # Crea l'utente macuser e attiva la Condivisione Schermo nativa
           sudo sysadminctl -addUser macuser -fullName "Mac User" -password "${{ secrets.RUSTDESK_PASSWORD }}" -admin
