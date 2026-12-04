@@ -21,12 +21,14 @@ jobs:
           sleep 5
           sudo tailscale up --authkey="${{ secrets.TAILSCALE_AUTH_KEY }}" --accept-dns=false
 
-      - name: Enable macOS Screen Sharing (VNC)
+      - name: Enable macOS Screen Sharing (VNC) & Virtual Display
         run: |
-          # Crea un nuovo utente admin dedicato 'macuser' con password 'passwordpass' (non chiede vecchia password!)
-          sudo sysadminctl -addUser macuser -fullName "Mac User" -password "${{ secrets.RUSTDESK_PASSWORD }}" -admin
+          # Installa DeskPad per attivare uno schermo virtuale Full HD (risolve lo schermo nero)
+          HOMEBREW_NO_AUTO_UPDATE=1 brew install --cask deskpad
+          open -a DeskPad
           
-          # Attiva Condivisione Schermo nativa di macOS
+          # Crea l'utente macuser e attiva la Condivisione Schermo
+          sudo sysadminctl -addUser macuser -fullName "Mac User" -password "${{ secrets.RUSTDESK_PASSWORD }}" -admin
           sudo launchctl load -w /System/Library/LaunchDaemons/com.apple.screensharing.plist
           
           echo "=========================================="
